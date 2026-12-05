@@ -1489,6 +1489,9 @@ def test_torch_graph_conv():
         np.load("deepchem/models/tests/assets/graphconvlayer_result.npy"),
         atol=1e-4)
     assert result.shape == (n_atoms, out_channels)
+    assert result.requires_grad
+    result.sum().backward()
+    assert any(parameter.grad is not None for parameter in layer.parameters())
     num_deg = 2 * layer.max_degree + (1 - layer.min_degree)
     assert len(list(layer.parameters())) == 2 * num_deg
 
